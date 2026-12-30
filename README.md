@@ -14,4 +14,4 @@ python3 main.py
 
 Entered on make.fun: https://make.fun/bounty/u-zbgdsb-your-keys-locked-themselves-inside-one-53e88b01
 
-The line is 26 words and 156 characters, inside the 200-character gate.
+The program validates the line before writing it, so a malformed entry fails loudly here instead of at the gate. The line is 26 words and 156 characters, inside the 200-character gate.
