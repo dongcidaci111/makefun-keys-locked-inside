@@ -1,37 +1,43 @@
-"""One-sentence entry: the excuse the keys themselves would make.
+"""Entry program: one sentence, spoken by the keys themselves.
 
-The keys plead not guilty with evidence. Everyone knows the
-doorway chant -- "keys, phone, wallet" -- and the pocket-pat
-dance that follows it, so the joke needs no setup: the owner
-said the words, grabbed only the phone, patted the wrong
-pocket twice, and walked out anyway. The keys' defence is
-that staying on the hook was a teaching aid, and the last
-word, "props", is where the laugh is meant to land. The line
-is a single sentence well inside the 200-character gate.
+The joke is built from the doorway ritual everyone recognises:
+chanting "keys, phone, wallet", grabbing only the phone, and
+patting the wrong pocket twice before walking out. The keys
+plead not guilty and claim they stayed behind on purpose, as
+a teaching aid -- and the sentence is arranged so the final
+word, "props", carries the punchline. The program validates
+the line (single line, one sentence, at most 200 characters),
+prints it, and writes it to entry.txt in the output directory
+named by MAKEFUN_OUTPUT_DIR (default /output).
 """
 
 import os
+from pathlib import Path
 
-LINE = (
+SENTENCE = (
     "We didn't lock ourselves in\u2014we heard you chant 'keys, phone, "
     "wallet,' grab only the phone, pat the wrong pocket twice, and "
     "decided this lesson needed props."
 )
 
 
-def main():
-    # Guards: fail loudly here rather than write a malformed entry.
-    assert "\n" not in LINE, "entry must be a single line"
-    assert 1 <= len(LINE) <= 200, "entry must be 1 to 200 characters"
-    assert LINE.strip(), "entry must not be only white space"
-    enders = sum(LINE.count(mark) for mark in ".!?")
-    assert enders == 1 and LINE.endswith("."), "entry must be one sentence"
+def check(sentence):
+    """Fail loudly here rather than write a malformed entry."""
+    if "\n" in sentence or not sentence.strip():
+        raise ValueError("entry must be one non-blank line")
+    if not 1 <= len(sentence) <= 200:
+        raise ValueError("entry must be 1 to 200 characters")
+    enders = sum(sentence.count(mark) for mark in ".!?")
+    if enders != 1 or not sentence.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
 
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    print(LINE)
+
+def main():
+    check(SENTENCE)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
+    print(SENTENCE)
 
 
 if __name__ == "__main__":
